@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - dev
+      - '5.13-fix-auto-perspective-hang'
       - releases
       - 'release-[0-9]+.*'
     tags:
