@@ -4,6 +4,7 @@ on:
     branches:
       - dev
       - '5.13-fix-auto-perspective-hang'
+      - '5.13-camera-level'
       - releases
       - 'release-[0-9]+.*'
     tags:

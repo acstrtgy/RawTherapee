@@ -3948,6 +3948,8 @@ TP_PDSHARPENING_LABEL;Acquisisci nitidezza
 TP_PERSPECTIVE_CAMERA_CROP_FACTOR;Fattore di ritaglio
 TP_PERSPECTIVE_CAMERA_FOCAL_LENGTH;Lunghezza focale
 TP_PERSPECTIVE_CAMERA_FRAME;Correzione
+TP_PERSPECTIVE_CAMERA_LEVEL;Da livella della fotocamera
+TP_PERSPECTIVE_CAMERA_LEVEL_TOOLTIP;Imposta <b>Rotazione</b> e <b>Verticale</b> dal sensore di livella della fotocamera, registrato al momento dello scatto.\nDisponibile per le Nikon Z.
 TP_PERSPECTIVE_CAMERA_PITCH;Verticale
 TP_PERSPECTIVE_CAMERA_ROLL;Rotazione
 TP_PERSPECTIVE_CAMERA_SHIFT_HORIZONTAL;Spostamento orizzontale

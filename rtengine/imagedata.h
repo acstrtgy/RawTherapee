@@ -23,6 +23,7 @@
 #include <string>
 
 #include "dnggainmap.h"
+#include "nikonorientation.h"
 #include "imageio.h"
 #include "metadata.h"
 
@@ -67,6 +68,7 @@ private:
     std::vector<GainMap> gain_maps_;
     int w_;
     int h_;
+    CameraLevel camera_level_;
 
 public:
     explicit FramesData(const Glib::ustring& fname, time_t ts = 0);
@@ -93,6 +95,7 @@ public:
     std::string getLens() const override;
     std::string getSerialNumber() const;
     std::string getOrientation() const override;
+    bool getCameraLevel(double &roll, double &pitch) const override;
     Glib::ustring getFileName() const override;
     int getRating() const override;
     int getColorLabel() const override { return color_label; }

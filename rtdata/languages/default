@@ -4160,6 +4160,8 @@ TP_PDSHARPENING_SHOWCAP;Show contrast mask
 TP_PERSPECTIVE_CAMERA_CROP_FACTOR;Crop factor
 TP_PERSPECTIVE_CAMERA_FOCAL_LENGTH;Focal length
 TP_PERSPECTIVE_CAMERA_FRAME;Correction
+TP_PERSPECTIVE_CAMERA_LEVEL;From camera level
+TP_PERSPECTIVE_CAMERA_LEVEL_TOOLTIP;Sets <b>Rotation</b> and <b>Vertical</b> from the camera's own level sensor, as recorded when the picture was taken.\nAvailable for Nikon Z cameras.
 TP_PERSPECTIVE_CAMERA_PITCH;Vertical
 TP_PERSPECTIVE_CAMERA_ROLL;Rotation
 TP_PERSPECTIVE_CAMERA_SHIFT_HORIZONTAL;Horizontal shift

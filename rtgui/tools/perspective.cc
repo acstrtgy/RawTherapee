@@ -230,6 +230,11 @@ PerspCorrection::PerspCorrection () : FoldableToolPanel(this, TOOL_NAME, M("TP_P
     auto_pitch_yaw->set_image(*ipers_auto_pitch_yaw);
     auto_pitch_yaw->signal_pressed().connect( sigc::bind(sigc::mem_fun(*this, &PerspCorrection::autoCorrectionPressed), auto_pitch_yaw) );
 
+    camera_level = Gtk::manage (new Gtk::Button (M("TP_PERSPECTIVE_CAMERA_LEVEL")));
+    camera_level->set_tooltip_markup (M("TP_PERSPECTIVE_CAMERA_LEVEL_TOOLTIP"));
+    camera_level->set_sensitive (false);
+    camera_level->signal_clicked().connect( sigc::mem_fun(*this, &PerspCorrection::cameraLevelPressed) );
+
     Gtk::Box* auto_hbox = Gtk::manage (new Gtk::Box());
     Gtk::Label* auto_label = Gtk::manage (new Gtk::Label (M("GENERAL_AUTO") + ": "));
     auto_hbox->pack_start(*auto_label, Gtk::PACK_SHRINK);
@@ -279,6 +284,7 @@ PerspCorrection::PerspCorrection () : FoldableToolPanel(this, TOOL_NAME, M("TP_P
     camera_vbox->pack_start (*control_lines_box);
     camera_vbox->pack_start (*Gtk::manage (new Gtk::Separator(Gtk::ORIENTATION_HORIZONTAL)));
     camera_vbox->pack_start (*auto_hbox);
+    camera_vbox->pack_start (*camera_level);
     camera_frame->add(*camera_vbox);
     camera_based->pack_start(*camera_frame);
 
@@ -594,6 +600,26 @@ void PerspCorrection::autoCorrectionPressed(Gtk::Button* b)
     adjusterChanged(camera_pitch, pitch);
 }
 
+void PerspCorrection::cameraLevelPressed ()
+{
+    double roll = 0;
+    double pitch = 0;
+
+    if (batchMode || !metadata || !metadata->getCameraLevel(roll, pitch)) {
+        return;
+    }
+
+    // The sensor gives the rotation around the optical axis and the elevation
+    // of the optical axis. It cannot tell the horizontal direction, so the
+    // horizontal correction is left as it is.
+    disableListener();
+    camera_pitch->setValue(pitch);
+    camera_roll->setValue(roll);
+    enableListener();
+
+    adjusterChanged(camera_pitch, pitch);
+}
+
 void PerspCorrection::methodChanged (void)
 {
 
@@ -660,6 +686,10 @@ void PerspCorrection::setControlLineEditMode(bool active)
 void PerspCorrection::setMetadata (const rtengine::FramesMetaData* metadata)
 {
     this->metadata = metadata;
+
+    double roll = 0;
+    double pitch = 0;
+    camera_level->set_sensitive(!batchMode && metadata && metadata->getCameraLevel(roll, pitch));
 }
 
 void PerspCorrection::trimValues (rtengine::procparams::ProcParams* pp)
@@ -709,6 +739,7 @@ void PerspCorrection::setBatchMode (bool batchMode)
     auto_pitch->set_sensitive(false);
     auto_yaw->set_sensitive(false);
     auto_pitch_yaw->set_sensitive(false);
+    camera_level->set_sensitive(false);
 
     method->append (M("GENERAL_UNCHANGED"));
 }

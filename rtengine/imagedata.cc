@@ -16,11 +16,13 @@
  *  You should have received a copy of the GNU General Public License
  *  along with RawTherapee.  If not, see <https://www.gnu.org/licenses/>.
  */
+#include <algorithm>
 #include <cstdint>
 #include <functional>
 #include <iostream>
 #include <regex>
 #include <sstream>
+#include <vector>
 
 #include <strings.h>
 #include <time.h>
@@ -365,6 +367,50 @@ FramesData::FramesData(const Glib::ustring &fname, time_t ts) :
         meta.load();
         const auto& exif = meta.exifData();
         ok_ = true;
+
+        // Camera attitude from the level sensor of Nikon Z cameras. The
+        // angles are in the encrypted ShotInfo block of the maker note.
+        try {
+            const auto model_pos = Exiv2::model(exif);
+            const auto serial_pos = exif.findKey(Exiv2::ExifKey("Exif.Nikon3.SerialNumber"));
+            const auto count_pos = exif.findKey(Exiv2::ExifKey("Exif.Nikon3.ShutterCount"));
+            const auto shot_info_pos = std::find_if(
+                exif.begin(), exif.end(),
+                [](const Exiv2::Exifdatum &datum) -> bool
+                {
+                    return datum.tag() == 0x0091 && datum.groupName() == "Nikon3";
+                });
+
+            if (model_pos != exif.end() && serial_pos != exif.end() && count_pos != exif.end()
+                && shot_info_pos != exif.end() && shot_info_pos->size() > 0 && count_pos->count() > 0) {
+                std::vector<Exiv2::byte> shot_info(shot_info_pos->size());
+                shot_info_pos->copy(shot_info.data(), Exiv2::littleEndian);
+
+                std::string serial_key = serial_pos->toString();
+                serial_key.erase(std::remove_if(serial_key.begin(), serial_key.end(),
+                    [](char c) -> bool { return c == ' ' || c == '\0'; }), serial_key.end());
+
+                double roll_angle, pitch_angle, yaw_angle;
+                if (decodeNikonOrientation(
+                        shot_info.data(), shot_info.size(), model_pos->toString(), serial_key,
+                        static_cast<unsigned long>(to_long(count_pos)),
+                        roll_angle, pitch_angle, yaw_angle)) {
+                    camera_level_ = cameraLevelFromNikonAngles(roll_angle, pitch_angle, yaw_angle);
+                    if (settings->verbose) {
+                        std::cout << "Camera level: Nikon roll=" << roll_angle << " pitch=" << pitch_angle
+                                  << " yaw=" << yaw_angle << " -> roll=" << camera_level_.roll
+                                  << " pitch=" << camera_level_.pitch << std::endl;
+                    }
+                } else if (settings->verbose) {
+                    std::cout << "Camera level: Nikon ShotInfo of " << shot_info.size()
+                              << " bytes could not be decoded" << std::endl;
+                }
+            }
+        } catch (std::exception &e) {
+            if (settings->verbose) {
+                std::cerr << "Exiv2 WARNING -- error reading the camera level: " << e.what() << std::endl;
+            }
+        }
 
         // taken and adapted from darktable (src/common/exif.cc)
 /*
@@ -1100,6 +1146,17 @@ int FramesData::getISOSpeed() const
 double FramesData::getFNumber() const
 {
     return aperture;
+}
+
+bool FramesData::getCameraLevel(double &roll, double &pitch) const
+{
+    if (!camera_level_.valid) {
+        return false;
+    }
+
+    roll = camera_level_.roll;
+    pitch = camera_level_.pitch;
+    return true;
 }
 
 double FramesData::getFocalLen() const

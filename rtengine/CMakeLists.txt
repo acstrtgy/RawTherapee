@@ -92,6 +92,7 @@ set(RTENGINESOURCEFILES
     myfile.cc
     panasonic_decoders.cc
     pdaflinesfilter.cc
+    nikonorientation.cc
     perspectivecorrection.cc
     PF_correct_RT.cc
     pipettebuffer.cc

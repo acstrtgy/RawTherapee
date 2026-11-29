@@ -125,6 +125,15 @@ public:
     virtual std::string getLens() const = 0;
     /** @return the orientation of the image */
     virtual std::string getOrientation() const = 0;
+    /** Attitude of the camera at the time of exposure, from its level sensor.
+      * @param roll rotation around the optical axis in degrees, measured from
+      *        the nearest upright or sideways position, clockwise positive
+      * @param pitch elevation of the optical axis in degrees, upwards positive
+      * @return true if the camera recorded its attitude */
+    virtual bool getCameraLevel(double &roll, double &pitch) const
+    {
+        return false;
+    }
     /** @return the rating of the image */
     virtual int getRating() const = 0;
     virtual int getColorLabel() const = 0;

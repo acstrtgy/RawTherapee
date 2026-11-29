@@ -51,6 +51,7 @@ protected:
     Gtk::Button* auto_pitch;
     Gtk::Button* auto_yaw;
     Gtk::Button* auto_pitch_yaw;
+    Gtk::Button* camera_level;
     Gtk::Box* camera_based;
     Adjuster* camera_crop_factor;
     Adjuster* camera_focal_length;
@@ -116,6 +117,7 @@ public:
 
     void adjusterChanged (Adjuster* a, double newval) override;
     void autoCorrectionPressed (Gtk::Button* b);
+    void cameraLevelPressed ();
     void lineChanged (void);
     void linesApplyButtonPressed (void);
     void linesEditButtonPressed (void);
